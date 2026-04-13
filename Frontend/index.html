@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no">
+  <title>Vibe Music — Music Player</title>
+  <meta name="description" content="Ad-free music player with 320kbps quality, queue, favourites, and more.">
+  <link rel="shortcut icon" href="assets/p1.png" type="image/x-icon">
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+
+<!-- ── LANDING PAGE ── -->
+<section id="landing-screen" aria-label="Vibe Music landing">
+  <div class="landing-overlay">
+    <div class="landing-content">
+      <h1>Vibe Music</h1>
+      <p>Discover songs instantly. Build your vibe.</p>
+      <button id="enter-app-btn" onclick="enterApp()">Enter App</button>
+    </div>
+  </div>
+</section>
+
+<div id="main-app" style="display:none;">
+
+<!-- ── HEADER ── -->
+<header class="app-header">
+  <div class="logo">Vibe Music</div>
+  <div style="display:flex;gap:8px;align-items:center">
+    <span id="eq-display" style="display:none">
+      <div class="eq-bars"><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div></div>
+    </span>
+    <span id="header-song-name" style="font-size:0.78rem;color:var(--text-muted);max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span>
+  </div>
+  <div style="display:flex;gap:10px;align-items:center">
+    <span id="user-info" style="font-size:0.85rem;color:var(--text-muted)"></span>
+    <button class="btn-icon" onclick="logout()" title="Logout">🚪</button>
+  </div>
+</header>
+
+<!-- ── TABS ── -->
+<div class="nav-tabs-custom">
+  <button class="nav-tab active" onclick="switchTab('search')">🔍 Search</button>
+  <button class="nav-tab" onclick="switchTab('favourites')">❤️ Favourites</button>
+  <button class="nav-tab" onclick="switchTab('history')">🕐 History</button>
+</div>
+
+<!-- ── SEARCH TAB ── -->
+<div id="tab-search">
+  <div class="search-wrap">
+    <div class="search-parent">
+      <input id="saavn-search-box" type="text" placeholder="Search songs, artists, albums…" autocomplete="off">
+      <div id="suggestions-box"></div>
+    </div>
+    <button class="btn-search" onclick="SaavnSearch()">Search</button>
+    <button class="btn-icon" id="btn-voice-search" onclick="startVoiceSearch()" title="Voice search">🎙</button>
+    <button class="btn-icon" onclick="clearSearchInput()" title="Clear search">✕</button>
+  </div>
+
+  <div class="controls-row">
+    <select id="saavn-bitrate">
+      <option value="4">320 kbps</option>
+      <option value="3" selected>160 kbps</option>
+      <option value="2">96 kbps</option>
+      <option value="1">48 kbps</option>
+    </select>
+    <button class="ctrl-btn active" id="btn-autoplay" onclick="toggleAutoplay()">⚡ Autoplay</button>
+    <button class="ctrl-btn" id="btn-shuffle" onclick="toggleShuffle()">🔀 Shuffle</button>
+    <button class="ctrl-btn" id="btn-repeat" onclick="toggleRepeat()">🔁 Repeat</button>
+  </div>
+
+  <div class="controls-row controls-row-advanced">
+    <select id="sort-results">
+      <option value="relevance" selected>Sort: Relevance</option>
+      <option value="name">Sort: Name A-Z</option>
+      <option value="duration-asc">Sort: Duration ↑</option>
+      <option value="duration-desc">Sort: Duration ↓</option>
+      <option value="year-desc">Sort: Newest</option>
+    </select>
+    <select id="playback-speed">
+      <option value="1" selected>Speed 1x</option>
+      <option value="0.75">Speed 0.75x</option>
+      <option value="1.25">Speed 1.25x</option>
+      <option value="1.5">Speed 1.5x</option>
+      <option value="2">Speed 2x</option>
+    </select>
+    <select id="sleep-timer">
+      <option value="0" selected>Sleep Off</option>
+      <option value="15">Sleep 15m</option>
+      <option value="30">Sleep 30m</option>
+      <option value="45">Sleep 45m</option>
+      <option value="60">Sleep 60m</option>
+    </select>
+    <button class="ctrl-btn" id="btn-focus-mode" onclick="toggleFocusMode()">🎧 Focus</button>
+    <button class="ctrl-btn" onclick="saveCurrentSearch()">⭐ Save Search</button>
+  </div>
+
+  <div class="tags-wrap" id="tags-container"></div>
+  <div id="recent-searches"></div>
+
+  <section id="new-release-section">
+    <div class="new-release-head">
+      <h3>New Releases</h3>
+      <div class="release-head-actions">
+        <button class="ctrl-btn" onclick="loadNewReleases(true)">Refresh</button>
+      </div>
+    </div>
+    <div id="release-language-filters" class="release-language-filters">
+      <button class="release-filter-btn active" onclick="setReleaseFilter('all', this)">All</button>
+      <button class="release-filter-btn" onclick="setReleaseFilter('hindi', this)">Hindi</button>
+      <button class="release-filter-btn" onclick="setReleaseFilter('english', this)">English</button>
+      <button class="release-filter-btn" onclick="setReleaseFilter('punjabi', this)">Punjabi</button>
+      <button class="release-filter-btn" onclick="setReleaseFilter('tamil', this)">Tamil</button>
+    </div>
+    <div id="new-release-list"><span class="loader">LOADING NEW RELEASES…</span></div>
+  </section>
+
+  <div id="saavn-results"><span class="loader">LOADING…</span></div>
+  <button id="loadmore">Load more</button>
+</div>
+
+<!-- ── FAVOURITES TAB ── -->
+<div id="tab-favourites" style="display:none">
+  <div id="fav-results">
+    <div class="fav-empty"><span>❤️</span>No favourites yet.<br>Tap the heart on any song!</div>
+  </div>
+</div>
+
+<!-- ── HISTORY TAB ── -->
+<div id="tab-history" style="display:none">
+  <div id="history-results" style="padding:20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px;">
+    <div class="fav-empty" style="grid-column:1/-1"><span>🕐</span>No history yet.<br>Play some songs!</div>
+  </div>
+</div>
+
+<!-- ── FLOATING BUTTONS ── -->
+<div class="float-btns">
+  <button class="float-btn float-btn-queue" title="Queue" onclick="toggleQueue()">
+    🎵
+    <span class="float-btn-badge" id="queue-badge"></span>
+  </button>
+  <button class="float-btn float-btn-dl" title="Downloads" onclick="toggleDlPanel()">⬇️</button>
+</div>
+
+<!-- ── QUEUE PANEL ── -->
+<div id="queue-panel">
+  <div class="queue-header">
+    <h3>Queue <span id="queue-count" style="color:var(--text-muted);font-size:0.75rem"></span></h3>
+    <button class="queue-close" onclick="toggleQueue()">×</button>
+  </div>
+  <div id="queue-list"><div class="queue-empty">Queue is empty</div></div>
+  <div style="padding:10px;border-top:var(--card-border);">
+    <button style="width:100%;background:var(--surface2);border:var(--card-border);border-radius:10px;padding:8px;color:var(--text-muted);font-family:Syne,sans-serif;font-size:0.8rem;cursor:pointer;" onclick="clearQueue()">Clear Queue</button>
+  </div>
+</div>
+
+<!-- ── DOWNLOADS PANEL ── -->
+<div id="dl-panel">
+  <div class="dl-header">
+    <h3>Downloads</h3>
+    <button class="dl-close" onclick="toggleDlPanel()">×</button>
+  </div>
+  <ul id="download-list"><li class="dl-empty">No downloads yet</li></ul>
+</div>
+
+<!-- ── OVERLAY ── -->
+<div id="panel-overlay" onclick="closePanels()"></div>
+
+<!-- ── BOTTOM PLAYER ── -->
+<div id="audio-player">
+  <img id="player-image" src="https://i.pinimg.com/originals/ed/54/d2/ed54d2fa700d36d4f2671e1be84651df.jpg" loading="lazy">
+  <div class="player-info">
+    <span id="player-name">Nothing playing</span>
+    <span id="player-album">—</span>
+  </div>
+  <div class="player-controls">
+    <button class="player-ctrl-btn" onclick="prevSong()" title="Previous">⏮</button>
+    <button class="player-ctrl-btn" id="play-pause-btn" onclick="togglePlayPause()" title="Play/Pause">⏸</button>
+    <button class="player-ctrl-btn" onclick="nextSong()" title="Next">⏭</button>
+    <button class="player-ctrl-btn" id="mute-btn" onclick="toggleMute()" title="Mute/Unmute">🔊</button>
+  </div>
+  <div class="player-audio-wrap">
+    <audio id="player" controls controlsList="nodownload" style="width:100%;height:30px;accent-color:var(--accent)">
+      <source id="audioSource" src=""></source>
+    </audio>
+  </div>
+  <div class="volume-wrap">
+    <span>Vol</span>
+    <input id="volume-slider" type="range" min="0" max="100" value="85">
+  </div>
+</div>
+
+<!-- ── TOAST ── -->
+<div id="toast-wrap"></div>
+
+</div>
+
+<script src="assets/js/functions.js"></script>
+<script src="assets/js/saavn-search.js"></script>
+<script src="assets/js/auth-integration.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>
